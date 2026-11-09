@@ -1,0 +1,15 @@
+cases/
+dist/
+build/remnant/
+*.spec
+__pycache__/
+*.pyc
+state.xml
+state.json
+api.config.yaml
+*.api.config.yaml
+/signatures/yara/
+/signatures/iocs/
+/signatures/sources.json
+powershell/signatures/yara/
+*.exe

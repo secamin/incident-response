@@ -1,0 +1,43 @@
+name: Custom.Remnant.Upload
+description: |
+  Sends an existing Remnant case folder from an endpoint to the Velociraptor
+  server. Findings become result rows you can hunt across hosts, and every file
+  in the case folder (report.html, results.json, findings.jsonl, memory dumps)
+  is uploaded to the collection.
+
+  `remnant.py velo-push` schedules this artifact for you through the API.
+
+type: CLIENT
+
+parameters:
+  - name: CaseDir
+    description: Full path of the Remnant case folder on the endpoint.
+
+sources:
+  - name: Findings
+    query: |
+      LET Results <= parse_json(data=read_file(
+          filename=CaseDir + "/results.json", length=1000000000))
+
+      SELECT Results.host.hostname AS Hostname,
+             severity AS Severity, module AS Module, title AS Title,
+             path AS Path, mitre AS Mitre, description AS Description,
+             evidence AS Evidence
+      FROM foreach(row=Results.findings)
+
+  - name: Summary
+    query: |
+      LET Results <= parse_json(data=read_file(
+          filename=CaseDir + "/results.json", length=1000000000))
+
+      SELECT Results.host.hostname AS Hostname,
+             Results.started AS Started,
+             Results.summary.verdict AS Verdict,
+             Results.summary.counts AS Counts
+      FROM scope()
+
+  - name: Uploads
+    query: |
+      SELECT OSPath, Size, upload(file=OSPath) AS Upload
+      FROM glob(globs="**", root=CaseDir)
+      WHERE NOT IsDir

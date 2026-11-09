@@ -1,0 +1,58 @@
+name: Custom.Remnant.Scan
+description: |
+  Runs a Remnant compromise assessment on the endpoint and returns the result
+  to the server: findings as rows, plus report.html and results.json as uploads.
+  Use it in a hunt to assess many servers at once.
+
+  Setup: zip the Remnant folder (remnant.py, remnant/, signatures/) as
+  remnant-kit.zip and upload it as the RemnantKit tool (Tools setup screen of
+  this artifact). The endpoint needs Python 3.6+, or set Interpreter to empty
+  to run a remnant / remnant.exe binary you built with PyInstaller and placed
+  in the zip.
+
+type: CLIENT
+
+tools:
+  - name: RemnantKit
+    serve_locally: true
+
+parameters:
+  - name: Interpreter
+    default: python3
+    description: Python on the endpoint (python on Windows). Empty runs the remnant binary from the kit.
+  - name: ScanArgs
+    default: "--days 30"
+    description: Extra arguments for remnant scan, space separated.
+
+precondition: SELECT OS FROM info() WHERE OS = 'windows' OR OS = 'linux' OR OS = 'darwin'
+
+sources:
+  - query: |
+      LET Kit <= SELECT OSPath FROM Artifact.Generic.Utils.FetchBinary(
+          ToolName="RemnantKit", IsExecutable=FALSE)
+      LET Tmp <= tempdir(remove_last=TRUE)
+      LET _ <= SELECT * FROM unzip(filename=Kit[0].OSPath, output_directory=Tmp)
+      LET CaseDir <= Tmp + "/case"
+      LET IsWin <= SELECT OS FROM info() WHERE OS = 'windows'
+      LET Exe <= if(condition=IsWin, then=Tmp + "/remnant.exe", else=Tmp + "/remnant")
+      LET Cmd <= if(condition=Interpreter,
+          then=(Interpreter, Tmp + "/remnant.py"), else=(Exe, ))
+      LET Extra <= filter(list=split(string=ScanArgs, sep=" +"), regex=".")
+
+      LET Run <= SELECT Stdout, Stderr, ReturnCode
+        FROM execve(argv=Cmd + ("scan", "--out", CaseDir, "--no-subdir") + Extra,
+                    cwd=Tmp, length=10000000)
+
+      LET Results <= parse_json(data=read_file(
+          filename=CaseDir + "/results.json", length=1000000000))
+
+      LET Uploaded <= SELECT OSPath, upload(file=OSPath) AS Upload
+        FROM glob(globs="**", root=CaseDir)
+        WHERE NOT IsDir
+
+      SELECT Results.host.hostname AS Hostname,
+             Results.summary.verdict AS Verdict,
+             severity AS Severity, module AS Module, title AS Title,
+             path AS Path, mitre AS Mitre, description AS Description,
+             evidence AS Evidence
+      FROM foreach(row=Results.findings)
