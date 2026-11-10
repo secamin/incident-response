@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-11-10)
+
+- Verdict wording no longer states a compromise as fact: "Suspected compromise" and "Possible compromise" until an analyst confirms.
+
 ## 1.1.0 (2026-11-10)
 
 - Scan modes: quick, full and deep, chosen at start or with `--mode`. Deep mode warns and asks to confirm.

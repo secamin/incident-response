@@ -15,7 +15,7 @@ import subprocess
 import sys
 import time
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 AUTHOR = "Secamin"
 PROFILE_URL = "https://github.com/secamin"
 REPO_URL = ""  # set once the project repository is published
@@ -336,15 +336,15 @@ class Context(object):
             counts[f["severity"]] += 1
         score = min(100, sum(SEV_SCORE[f["severity"]] for f in self.findings) // 3 + 0)
         if counts["critical"]:
-            v = "COMPROMISED - critical indicators found"
+            v = "Suspected compromise - critical indicators found, confirm before acting"
         elif counts["high"] >= 2:
-            v = "LIKELY COMPROMISED - multiple high indicators"
+            v = "Possible compromise - multiple high indicators to investigate"
         elif counts["high"]:
-            v = "SUSPICIOUS - investigate high findings"
+            v = "Suspicious - investigate the high finding"
         elif counts["medium"]:
-            v = "REVIEW - medium findings need validation"
+            v = "Review needed - medium findings to validate"
         else:
-            v = "NO STRONG INDICATORS FOUND"
+            v = "No strong indicators found"
         return {"verdict": v, "score": score, "counts": counts}
 
     def to_dict(self):
