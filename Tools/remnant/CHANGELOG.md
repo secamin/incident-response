@@ -1,0 +1,19 @@
+# Changelog
+
+## 1.1.0 (2026-11-10)
+
+- Scan modes: quick, full and deep, chosen at start or with `--mode`. Deep mode warns and asks to confirm.
+- Network inspection and YARA on process memory run in every mode.
+- Stop and resume: checkpoints during the scan; the next run offers to resume or start again.
+- Recommendations: every finding carries ordered next steps, in the report, CSV and JSON.
+- Live progress line with percentage, current step, finding counts and elapsed time; summary at the end.
+- Start-up banner with tool information, developer and available commands.
+- Report: logo and "by Secamin"; findings shown under "System and network".
+- Remnant no longer scans its own folder, rules or output.
+- Quick mode covers critical locations only.
+
+## 1.0.0 (2026-11-09)
+
+- First version: IOC and YARA scan, event logs, persistence, memory and injection checks for Windows and Unix.
+- Signature updater (YARA Forge, Signature-Base, Feodo Tracker, ThreatFox) and VirusTotal hash lookup.
+- Offline HTML report, Velociraptor artifacts and `velo-push`.
