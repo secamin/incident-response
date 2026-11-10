@@ -15,7 +15,7 @@ import subprocess
 import sys
 import time
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 AUTHOR = "Secamin"
 PROFILE_URL = "https://github.com/secamin"
 REPO_URL = ""  # set once the project repository is published

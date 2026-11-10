@@ -11,7 +11,9 @@ from .core import Context, hash_file
 from .report import write_report
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_SIG = os.path.join(HERE, "signatures")
+# As a built executable, the signatures folder sits next to the exe so it can be updated on its own.
+BASE = os.path.dirname(os.path.abspath(sys.executable)) if getattr(sys, "frozen", False) else HERE
+DEFAULT_SIG = os.path.join(BASE, "signatures")
 MODULES = ["ioc", "eventlogs", "persistence", "memory"]
 LABELS = {"system": "System inventory", "ioc": "IOC and YARA scan", "eventlogs": "Event logs",
           "persistence": "Persistence", "memory": "Memory and injection", "network": "Network inspection"}

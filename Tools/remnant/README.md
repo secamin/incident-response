@@ -118,9 +118,20 @@ Two ways, both in `velociraptor/`:
 
 ## Windows without Python
 
-Build a single exe on any Windows machine with Python:
+Servers do not need Python. Build the executable once on any Windows machine
+that has Python (your laptop), then copy the result to the servers:
 
-    build\build_windows.ps1
+    python remnant.py update
+    powershell -ExecutionPolicy Bypass -File build\build_windows.ps1
+
+This creates `dist\remnant-win64\` with `remnant.exe` and the `signatures`
+folder, and `dist\remnant-win64.zip`. On the server, from an Administrator prompt:
+
+    remnant.exe scan
+
+To refresh rules later, run `python remnant.py update` on the laptop and copy
+only the `signatures` folder across. Build with Python 3.12 if any server runs
+Windows Server 2012 R2; newer Python versions need Server 2016 or later.
 
 ## Reading the results
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 (2026-11-10)
+
+- Windows executable: `build\build_windows.ps1` now produces a ready-to-copy `dist\remnant-win64` folder
+  (remnant.exe plus signatures). The executable finds the signatures folder next to itself.
+
 ## 1.1.1 (2026-11-10)
 
 - Verdict wording no longer states a compromise as fact: "Suspected compromise" and "Possible compromise" until an analyst confirms.
