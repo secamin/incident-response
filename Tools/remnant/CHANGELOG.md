@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 (2026-11-10)
+
+- Added `docs/RUNNING.md`: how to run on Windows and Linux, with and without installing dependencies.
+- `build/build_linux.sh` now produces a ready-to-copy `dist/remnant-linux64` folder and tarball.
+
 ## 1.1.2 (2026-11-10)
 
 - Windows executable: `build\build_windows.ps1` now produces a ready-to-copy `dist\remnant-win64` folder

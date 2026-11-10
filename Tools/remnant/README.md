@@ -11,6 +11,9 @@ Needs Python 3.6+ and nothing else. `yara-python` is optional (see below).
 
 ## Quick start
 
+Full instructions for Windows and Linux, with and without installing anything
+on the server, are in `docs/RUNNING.md`.
+
     # 1. On a machine with internet: pull the latest public rules and IOCs
     python3 remnant.py update
 
