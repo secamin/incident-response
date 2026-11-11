@@ -15,7 +15,7 @@ import subprocess
 import sys
 import time
 
-VERSION = "1.1.3"
+VERSION = "1.2.0"
 AUTHOR = "Secamin"
 PROFILE_URL = "https://github.com/secamin"
 REPO_URL = ""  # set once the project repository is published
@@ -227,6 +227,7 @@ class Context(object):
         self.verbose = getattr(args, "verbose", False)
         self.sev_counts = dict((s, 0) for s in SEVERITIES)
         self.done_modules = []
+        self.lateral = {"inbound": {}, "outbound": {}}
         self.saved_args = {}
         self.resume_ioc = None
         self._ioc_state = None
@@ -279,6 +280,34 @@ class Context(object):
         self.errors.append({"module": module, "error": str(msg)})
         self.debug("error in %s: %s" % (module, msg))
 
+    # ---- remote access evidence, used to link hosts in the fleet view --
+    def lat(self, direction, peer, account, method, when=""):
+        """Record remote access seen on this host: inbound (peer -> here) or outbound (here -> peer)."""
+        peer = (peer or "").strip().lower()
+        if peer.startswith("::ffff:"):
+            peer = peer[7:]
+        if not peer or peer in ("-", "::1", "127.0.0.1", "localhost", "local", "0.0.0.0", "::"):
+            return
+        when = (when or "")[:19]
+        k = "|".join([peer, account or "", method])
+        d = self.lateral[direction].get(k)
+        if not d:
+            d = self.lateral[direction][k] = {"peer": peer, "account": account or "", "method": method,
+                                              "first": when, "last": when, "count": 0}
+        d["count"] += 1
+        if when:
+            if not d["first"] or when < d["first"]:
+                d["first"] = when
+            if when > d["last"]:
+                d["last"] = when
+
+    def add_ips(self, conns):
+        ips = set(self.host.get("ips") or [])
+        for c in conns or []:
+            ips.add(str(c.get("local", "")))
+        self.host["ips"] = sorted(i for i in ips if i and not i.startswith(("127.", "fe80", "169.254."))
+                                  and i not in ("::1", "0.0.0.0", "::", "*"))
+
     # ---- checkpoint / resume ------------------------------------------
     def state_path(self):
         return os.path.join(self.out_dir, "state.json")
@@ -291,7 +320,7 @@ class Context(object):
               "started": self.started, "saved": now_iso(), "percent": int(self.progress.pct),
               "stage": self.progress.name, "args": self.saved_args, "done": self.done_modules,
               "ioc": self._ioc_state, "findings": self.findings, "tables": self.tables,
-              "errors": self.errors, "module_stats": self.module_stats,
+              "errors": self.errors, "module_stats": self.module_stats, "lateral": self.lateral,
               "procs": getattr(self, "procs", []), "conns": getattr(self, "conns", [])}
         try:
             tmp = self.state_path() + ".tmp"
@@ -325,6 +354,8 @@ class Context(object):
         self.procs = st.get("procs", [])
         self.conns = st.get("conns", [])
         self.resume_ioc = st.get("ioc")
+        self.lateral = st.get("lateral") or self.lateral
+        self.add_ips(self.conns)
         self._ioc_state = st.get("ioc")
         for f in self.findings:
             self.sev_counts[f.get("severity", "info")] += 1
@@ -363,6 +394,8 @@ class Context(object):
             "tables": self.tables,
             "errors": self.errors,
             "artifacts": getattr(self, "artifacts", []),
+            "lateral": {"inbound": list(self.lateral["inbound"].values()),
+                        "outbound": list(self.lateral["outbound"].values())},
         }
 
     def save_json(self, path):

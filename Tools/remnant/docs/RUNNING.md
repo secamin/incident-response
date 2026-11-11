@@ -142,6 +142,21 @@ Each scan writes one case folder:
 Copy the case folder off the server to review it. To send it to a
 Velociraptor server instead, see the Velociraptor section of `README.md`.
 
+## Assessing many hosts
+
+Run the scan on each host, then collect all case folders in one place and build
+the combined view on your primary host:
+
+    remnant scan --mode quick --out \\primary\remnant-cases     (on each Windows host)
+    sudo ./remnant scan --mode quick --out /mnt/remnant-cases       (on each Linux host)
+
+    python remnant.py fleet \\primary\remnant-cases                (on the primary host)
+
+Open `_fleet\fleet.html` inside that folder. It shows the attack path across
+hosts, the likely first host, and which machines to scan next. If the servers
+cannot reach a share, copy the case folders across by any means; the `fleet`
+command only needs them under one folder.
+
 ## Check that it is working
 
 - The banner shows the version and "Rights admin/root".

@@ -11,7 +11,7 @@ import gzip
 import io
 import os
 import re
-import tempfile
+import time
 import xml.etree.ElementTree as ET
 
 from ..core import IS_WINDOWS, run_cmd, read_text, ts_to_iso
@@ -31,6 +31,7 @@ WIN_QUERIES = [
     ("Microsoft-Windows-Windows Defender/Operational", [1006, 1007, 1008, 1015, 1116, 1117, 5001, 5007, 5010, 5012]),
     ("Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational", [1149]),
     ("Microsoft-Windows-TerminalServices-LocalSessionManager/Operational", [21, 22, 24, 25]),
+    ("Microsoft-Windows-TerminalServices-RDPClient/Operational", [1024, 1102]),
     ("Microsoft-Windows-Sysmon/Operational", [1, 3, 6, 7, 8, 10, 11, 12, 13, 22, 25]),
     ("Microsoft-Windows-TaskScheduler/Operational", [106, 140, 141]),
     ("Microsoft-Windows-WMI-Activity/Operational", [5857, 5860, 5861]),
@@ -113,11 +114,19 @@ def _windows(ctx):
                     user = "%s\\%s" % (e.get("TargetDomainName", ""), e.get("TargetUserName", ""))
                     if lt in ("3", "10") and ip not in ("-", "::1", "127.0.0.1", ""):
                         logons[(user, ip, lt)] += 1
+                        if not e.get("TargetUserName", "").endswith("$"):
+                            ctx.lat("inbound", ip, user, "rdp" if lt == "10" else "network logon", t)
                     if lt == "9":
                         s, title, mitre = "medium", "Logon type 9 (NewCredentials / runas /netonly, pass-the-hash pattern)", ["T1550.002"]
                     summ = "type %s %s from %s" % (lt, user, ip)
                     if not s:
                         continue  # aggregated in logon table
+                elif eid == 4648:
+                    tgt = e.get("TargetServerName", "")
+                    if tgt and tgt.lower() not in ("localhost", e["Computer"].lower(), e["Computer"].split(".")[0].lower()):
+                        ctx.lat("outbound", tgt, "%s\\%s" % (e.get("TargetDomainName", ""), e.get("TargetUserName", "")),
+                                "explicit credentials", t)
+                    continue
                 elif eid == 4625:
                     fails[(e.get("IpAddress", "-"), e.get("TargetUserName", ""))] += 1
                     continue
@@ -196,8 +205,12 @@ def _windows(ctx):
                 else:
                     s, title, mitre = "high", "Defender protection changed/disabled", ["T1562.001"]
                     summ = " ".join("%s=%s" % (k, v) for k, v in list(e.items())[4:10])
+            elif "RDPClient" in ch:
+                ctx.lat("outbound", e.get("Value", e.get("Data1", "")), "", "rdp", t)
+                continue
             elif "RemoteConnectionManager" in ch:
                 rdp[(e.get("Param1", e.get("Data0", "")), e.get("Param3", e.get("Data2", "")))] += 1
+                ctx.lat("inbound", e.get("Param3", e.get("Data2", "")), e.get("Param1", e.get("Data0", "")), "rdp", t)
                 continue
             elif "LocalSessionManager" in ch:
                 summ = "%s from %s" % (e.get("User", ""), e.get("Address", ""))
@@ -257,6 +270,46 @@ def _windows(ctx):
 
 
 # --------------------------------------------------------------------------- Unix
+_MONTHS = dict((m, i + 1) for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()))
+
+
+def _log_time(ln):
+    """UTC ISO time of a syslog line (classic or ISO prefix), or ''. Log times are local."""
+    try:
+        m = re.match(r"^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)", ln)
+        if m:
+            tt = tuple(int(x) for x in m.groups()) + (0, 0, -1)
+        else:
+            m = re.match(r"^([A-Z][a-z]{2})\s+(\d+)\s(\d\d):(\d\d):(\d\d)", ln)
+            if not m:
+                return ""
+            now = time.localtime()
+            mon = _MONTHS.get(m.group(1), 1)
+            year = now.tm_year - 1 if mon > now.tm_mon else now.tm_year
+            tt = (year, mon, int(m.group(2)), int(m.group(3)), int(m.group(4)), int(m.group(5)), 0, 0, -1)
+        return ts_to_iso(time.mktime(tt))[:19]
+    except Exception:
+        return ""
+
+
+def _ssh_target(cmd):
+    """(user, host) from an ssh/scp command line in shell history, or None."""
+    toks = cmd.split()
+    for i, t in enumerate(toks):
+        if t in ("ssh", "scp", "sftp") or t.endswith(("/ssh", "/scp")):
+            j = i + 1
+            while j < len(toks):
+                if toks[j].startswith("-"):
+                    j += 2 if toks[j] in ("-p", "-P", "-i", "-l", "-o", "-J", "-L", "-R", "-D", "-F") else 1
+                    continue
+                tgt = toks[j].split(":")[0]
+                user, _, host = tgt.rpartition("@")
+                if re.match(r"^[\w.-]+$", host) and ("." in host or t == "ssh" or user):
+                    return user, host
+                break
+    return None
+
+
 def _open_log(p):
     try:
         if p.endswith(".gz"):
@@ -294,6 +347,7 @@ def _unix(ctx):
             m = rx_acc.search(ln)
             if m:
                 acc[(m.group(2), m.group(3), m.group(1))] += 1
+                ctx.lat("inbound", m.group(3), m.group(2), "ssh (%s)" % m.group(1), _log_time(ln))
                 continue
             m = rx_fail.search(ln)
             if m and "sshd" in ln:
@@ -366,6 +420,9 @@ def _unix(ctx):
                 continue
             for i, c in enumerate(read_text(fp, 20 * 1024 * 1024).splitlines(), 1):
                 c = c.split(";", 1)[-1] if c.startswith(":") else c  # zsh extended
+                tgt = _ssh_target(c)
+                if tgt:
+                    ctx.lat("outbound", tgt[1], tgt[0] or user, "ssh (shell history)")
                 sc, why = score_cmd(c)
                 if re.search(r"(?i)(history\s+-c|unset\s+HISTFILE|HISTFILE=/dev/null|HISTSIZE=0|shred .*log|"
                              r"rm -rf /var/log|> ?/var/log/|echo .*> ?~?/?\.bash_history)", c):
@@ -470,6 +527,12 @@ def run(ctx):
     if IS_WINDOWS and ctx.args.hayabusa:
         ctx.progress.update(0.9, "Hayabusa Sigma timeline")
         _hayabusa(ctx)
+    for direction, name, col in (("inbound", "Inbound remote access", "source"),
+                                 ("outbound", "Outbound remote access", "destination")):
+        ctx.table(MOD, name, [col, "account", "method", "first_seen_utc", "last_seen_utc", "count"],
+                  [[d["peer"], d["account"], d["method"], d["first"], d["last"], d["count"]]
+                   for d in sorted(ctx.lateral[direction].values(), key=lambda x: x["first"] or "9")],
+                  "Used by the fleet view to link hosts.")
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
     rows.sort(key=lambda r: (order.get(r[3], 5), r[0]), reverse=False)
     ctx.table(MOD, "Notable events", ["time", "source", "event", "severity", "title", "details"], rows[:MAX_ROWS],

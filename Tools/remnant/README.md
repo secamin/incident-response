@@ -98,6 +98,33 @@ Every finding carries ordered next steps ("What to do" in the report, and the
     results.json     everything, machine readable
     findings.jsonl   one finding per line, ready for Splunk
 
+## Many hosts: fleet view
+
+1. Scan each host (any mode). Every scan records who logged on to the host from
+   where, and where the host connected to.
+2. Bring all case folders into one folder on your primary Remnant host. Any of these works:
+   - write straight to a share: `remnant scan --out \\primary\remnant-cases`
+   - copy the case folders by hand or with your deployment tool (SCCM, Ansible, GPO script)
+   - run `Custom.Remnant.Scan` as a Velociraptor hunt and download the results
+3. On the primary host:
+
+       python remnant.py fleet <folder with all the cases>
+
+4. Open `<folder>/_fleet/fleet.html`.
+
+The fleet view shows:
+
+- a map of the hosts with the likely attack path drawn and numbered in order
+- the likely first host (patient zero), with the reasons and a confidence level
+- the story: what happened on the first host, then each move to the next host
+- the kill chain stages seen on each host
+- files, rules, commands and accounts that appear on more than one host
+- machines that appear in the logon evidence but were never scanned (scope to expand)
+
+Re-run the command whenever new case folders arrive; the picture updates.
+The path is inferred from logon records and finding times. Logs can be missing
+or altered, so treat it as the leading hypothesis and confirm each step.
+
 ## Velociraptor
 
 Two ways, both in `velociraptor/`:

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (2026-11-11)
+
+- Fleet view: `remnant fleet <folder>` combines the case folders of many hosts into one report
+  (`fleet.html`): network map of the likely attack path, patient zero with confidence and reasons,
+  step-by-step story, kill chain per host, indicators shared between hosts, and machines to scan next.
+- Each host scan now records inbound and outbound remote access (RDP, network logons, explicit
+  credentials, SSH, live connections) with times, and the host's own addresses, so hosts can be linked.
+- Suspected hosts are grouped into separate intrusions when nothing links them.
+
 ## 1.1.3 (2026-11-10)
 
 - Added `docs/RUNNING.md`: how to run on Windows and Linux, with and without installing dependencies.

@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 python3 -m pip install --upgrade pyinstaller yara-python
 python3 -m PyInstaller --noconfirm --clean --onefile --name remnant \
   --add-data "remnant/report_template.html:remnant" \
+  --add-data "remnant/fleet_template.html:remnant" \
   --add-data "velociraptor:velociraptor" \
   --hidden-import yara remnant.py
 out=dist/remnant-linux64

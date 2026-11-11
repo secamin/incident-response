@@ -8,6 +8,7 @@ Set-Location $root
 python -m pip install --upgrade pyinstaller yara-python
 python -m PyInstaller --noconfirm --clean --onefile --console --name remnant `
   --add-data "remnant\report_template.html;remnant" `
+  --add-data "remnant\fleet_template.html;remnant" `
   --add-data "velociraptor;velociraptor" `
   --hidden-import yara remnant.py
 

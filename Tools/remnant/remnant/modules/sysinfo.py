@@ -224,6 +224,11 @@ def run(ctx):
     ctx.procs = procs
     conns = _conns_windows(procs) if IS_WINDOWS else (_conns_linux(procs) if IS_LINUX else [])
     ctx.conns = conns
+    rc, out = run_cmd(["ipconfig"] if IS_WINDOWS else ["hostname", "-I"], timeout=20)
+    if rc == 0:
+        found = re.findall(r"IPv4[^:]*:\s*([\d.]+)", out) if IS_WINDOWS else out.split()
+        ctx.host["ips"] = sorted(set(ctx.host.get("ips") or []) | set(found))
+    ctx.add_ips(conns)
 
     ctx.table("system", "Processes", ["pid", "ppid", "name", "user", "exe", "cmdline", "start"],
               [[p["pid"], p["ppid"], p["name"], p.get("user", ""), p["exe"], p["cmdline"][:500],

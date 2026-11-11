@@ -38,6 +38,7 @@ COMMANDS = [
     ("vt <case>", "check flagged file hashes on VirusTotal"),
     ("report <case>", "rebuild report.html from results.json"),
     ("velo-push <case>", "send a case folder to a Velociraptor server"),
+    ("fleet <folder>", "combine many hosts' case folders: attack path, patient zero, scope"),
 ]
 
 
@@ -333,6 +334,11 @@ def main(argv=None):
     vp.add_argument("--org", help="org id, for multi-tenant servers")
     vp.add_argument("--wait", type=int, default=120, help="seconds to wait for the upload to finish")
 
+    fl = sub.add_parser("fleet", aliases=["correlate"],
+                        help="combine the case folders of many hosts into one attack-path view")
+    fl.add_argument("cases", help="folder that holds the case folders of all hosts (searched recursively)")
+    fl.add_argument("--out", help="where to write fleet.html and fleet.json (default <folder>/_fleet)")
+
     args = p.parse_args(argv)
     if args.cmd == "scan":
         return cmd_scan(args)
@@ -344,6 +350,9 @@ def main(argv=None):
         return vt_enrich(args)
     if args.cmd == "report":
         return cmd_report(args)
+    if args.cmd in ("fleet", "correlate"):
+        from .fleet import run as fleet_run
+        return fleet_run(args)
     if args.cmd == "velo-push":
         from .velo import push
         return push(args)
