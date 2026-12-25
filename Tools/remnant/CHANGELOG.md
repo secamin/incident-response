@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 (2026-12-25)
+
+- Remnant for PowerShell (`powershell/`): scans one Windows host with no Python and no executable.
+  Same modes, resume, report and recommendations; its case folders work in the fleet view.
+- Public IOC lists are included for the PowerShell version; `-Update` refreshes them.
+- Repeated identical events are one finding with a count and first/last time (PowerShell version).
+- Fixed: the Python version flagged Microsoft Defender's own service as running from an unusual folder.
+
 ## 1.2.0 (2026-11-11)
 
 - Fleet view: `remnant fleet <folder>` combines the case folders of many hosts into one report

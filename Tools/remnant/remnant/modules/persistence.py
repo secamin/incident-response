@@ -202,7 +202,8 @@ def _windows(ctx, inv):
         low = img.lower()
         if re.search(r"(?i)(cmd(\.exe)?\s+/c|powershell|%comspec%)", img):
             extra, why = 75, "service launches shell"
-        elif re.search(r"(?i)\\(users|temp|programdata|perflogs)\\", img + " " + dll):
+        elif re.search(r"(?i)\\(users|temp|programdata|perflogs)\\", re.sub(
+                r"(?i)\\programdata\\microsoft\\windows defender\\", "", img + " " + dll)):
             extra, why = 65, "service binary in user/temp path"
         elif re.match(r"^[A-Za-z0-9]{8}$", sk) and "\\temp\\" not in low and sk.lower() not in low:
             extra, why = 35, "random-looking service name"

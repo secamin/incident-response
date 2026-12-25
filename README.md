@@ -37,6 +37,7 @@ Every tool in this repository follows the same rules, because they are meant to 
 | Tool | Platform | Purpose |
 |---|---|---|
 | [Log Gap Analysis](Tools/log-gap-analysis/) | Windows, Linux | Logging readiness and gap analysis on a (potentially compromised) host: log retention and time frame, MITRE ATT&CK detection coverage, logging tampering, SIEM (Splunk) forwarding, privileged access and logons. Produces an offline HTML report with a 0-100 readiness score. |
+| [Remnant](Tools/remnant/) | Windows, Linux | Compromise assessment: looks for what an intrusion leaves behind - known-bad files (IOC, YARA), suspicious events, persistence, suspicious processes and memory, and network activity. Quick, full and deep modes, a recommendation on every finding, and an offline HTML report. The [PowerShell version](Tools/remnant/powershell/) needs nothing installed on a Windows host. The fleet view combines the results of many hosts into one attack path with a likely patient zero. |
 
 ![Log Gap Analysis - Windows report summary](Tools/log-gap-analysis/docs/screenshots/windows-overview.png)
 

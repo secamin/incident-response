@@ -9,6 +9,21 @@ leftovers of an intrusion and writes a case folder with an offline HTML report.
 
 Needs Python 3.6+ and nothing else. `yara-python` is optional (see below).
 
+## Which version to use
+
+| Version | Where | Needs on the host | Best for |
+|---|---|---|---|
+| PowerShell | `powershell/` | nothing (Windows PowerShell 4 or newer) | one Windows server or PC |
+| Python | `remnant.py` | Python 3.6+ | Linux and Unix, full YARA, your own machines |
+| Executable | built with `build/` | nothing | full YARA and raw memory checks without Python |
+| Fleet view | `remnant.py fleet` | Python, on your primary host only | combining the results of many hosts |
+
+PowerShell quick start, from an Administrator PowerShell in the `powershell` folder:
+
+    powershell -ExecutionPolicy Bypass -File .\Remnant.ps1
+
+See `powershell/README.md`. The rest of this page covers the Python version.
+
 ## Quick start
 
 Full instructions for Windows and Linux, with and without installing anything

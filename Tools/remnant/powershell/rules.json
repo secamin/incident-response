@@ -1,0 +1,443 @@
+{
+ "suspicious_command": [
+  {
+   "rx": "(?i)(powershell|pwsh).{0,300}\\s-e(nc|ncodedcommand)?\\s+[A-Za-z0-9+/=]{40,}",
+   "score": 80,
+   "why": "encoded PowerShell"
+  },
+  {
+   "rx": "(?i)(iex|invoke-expression)\\b.{0,80}(downloadstring|downloaddata|webclient|invoke-webrequest|iwr|net\\.webclient)",
+   "score": 85,
+   "why": "PowerShell download cradle"
+  },
+  {
+   "rx": "(?i)frombase64string",
+   "score": 60,
+   "why": "base64 decode in command"
+  },
+  {
+   "rx": "(?i)\\b(mshta|wscript|cscript)(\\.exe)?\\b.{0,40}(https?:|javascript:|vbscript:|\\.hta|\\\\\\\\)",
+   "score": 75,
+   "why": "script host remote/inline exec"
+  },
+  {
+   "rx": "(?i)regsvr32(\\.exe)?.{0,40}/i:\\s*https?:",
+   "score": 85,
+   "why": "regsvr32 squiblydoo"
+  },
+  {
+   "rx": "(?i)rundll32(\\.exe)?.{0,40}(javascript:|\\\\\\\\[0-9a-z.]+\\\\|,\\s*#?\\d+\\s*$|\\\\(temp|appdata|programdata|users\\\\public)\\\\)",
+   "score": 70,
+   "why": "suspicious rundll32"
+  },
+  {
+   "rx": "(?i)certutil(\\.exe)?.{0,40}(-urlcache|-decode|-split)",
+   "score": 80,
+   "why": "certutil download/decode"
+  },
+  {
+   "rx": "(?i)bitsadmin(\\.exe)?.{0,40}/transfer",
+   "score": 70,
+   "why": "bitsadmin transfer"
+  },
+  {
+   "rx": "(?i)\\\\(windows\\\\temp|users\\\\public|perflogs|\\$recycle\\.bin)\\\\",
+   "score": 60,
+   "why": "runs from staging folder"
+  },
+  {
+   "rx": "(?i)\\\\appdata\\\\(local\\\\temp|roaming)\\\\[^\\\\]+\\.(exe|dll|bat|cmd|vbs|js|ps1|hta)",
+   "score": 55,
+   "why": "runs from user AppData"
+  },
+  {
+   "rx": "(?i)\\\\programdata\\\\[^\\\\]+\\.(exe|dll|bat|cmd|vbs|ps1)",
+   "score": 55,
+   "why": "binary in ProgramData root"
+  },
+  {
+   "rx": "(?i)\\b(curl|wget|fetch)\\b[^|;]{0,200}\\|\\s*(ba|da|z)?sh\\b",
+   "score": 85,
+   "why": "download piped to shell"
+  },
+  {
+   "rx": "(?i)\\bn(c|cat|etcat)\\b.{0,40}\\s-[a-z]*e\\s",
+   "score": 85,
+   "why": "netcat exec"
+  },
+  {
+   "rx": "(?i)\\bsocat\\b.{0,80}exec:",
+   "score": 80,
+   "why": "socat exec"
+  },
+  {
+   "rx": "(?i)python[0-9.]*\\s+-c\\s+.{0,40}(socket|pty\\.spawn|subprocess)",
+   "score": 80,
+   "why": "python one-liner shell"
+  },
+  {
+   "rx": "(?i)perl\\s+-e\\s+.{0,40}socket",
+   "score": 80,
+   "why": "perl reverse shell"
+  },
+  {
+   "rx": "(?i)base64\\s+(-d|--decode)",
+   "score": 60,
+   "why": "base64 decode"
+  },
+  {
+   "rx": "(?i)xmrig|stratum\\+tcp|minerd|kdevtmpfsi|kinsing",
+   "score": 90,
+   "why": "coin miner"
+  }
+ ],
+ "file_name": [
+  {
+   "rx": "(?i)[\\\\/](mimikatz|mimilib|mimidrv|kiwi|pypykatz|lazagne|sharpdump|safetykatz)[^\\\\/]*$",
+   "score": 90
+  },
+  {
+   "rx": "(?i)[\\\\/](procdump|procdump64|nanodump|dumpert|outflank-dumpert)\\.exe$",
+   "score": 70
+  },
+  {
+   "rx": "(?i)[\\\\/](psexe(c|svc)|paexec|remcom|csexec)[^\\\\/]*\\.exe$",
+   "score": 60
+  },
+  {
+   "rx": "(?i)[\\\\/](rubeus|kerberoast|sharphound|bloodhound|seatbelt|sharpup|certify|whisker)[^\\\\/]*\\.(exe|ps1|zip)$",
+   "score": 90
+  },
+  {
+   "rx": "(?i)[\\\\/](chisel|ligolo|frpc|frps|ngrok|plink|revsocks|gost|iox|npc)(\\.exe)?$",
+   "score": 75
+  },
+  {
+   "rx": "(?i)[\\\\/](cobaltstrike|beacon|artifact|sliver|havoc|brc4|badger)[^\\\\/]*\\.(exe|dll|bin)$",
+   "score": 85
+  },
+  {
+   "rx": "(?i)[\\\\/](nc|nc64|ncat|netcat|socat)\\.exe$",
+   "score": 65
+  },
+  {
+   "rx": "(?i)[\\\\/](lsass|ntds|sam|system|security)\\.(dmp|dump|bak|save|hiv)$",
+   "score": 90
+  },
+  {
+   "rx": "(?i)[\\\\/]ntds\\.dit$",
+   "score": 50
+  },
+  {
+   "rx": "(?i)[\\\\/](invoke-mimikatz|invoke-kerberoast|powerup|powerview|invoke-obfuscation)[^\\\\/]*\\.ps1$",
+   "score": 85
+  },
+  {
+   "rx": "(?i)[\\\\/](linpeas|linenum|les|pspy|pspy64|unix-privesc-check|lse)(\\.sh)?$",
+   "score": 75
+  },
+  {
+   "rx": "(?i)[\\\\/](winpeas|winpeasany|winpeasx64|jaws-enum|privesccheck)[^\\\\/]*$",
+   "score": 75
+  },
+  {
+   "rx": "(?i)[\\\\/](xmrig|xmr-stak|kinsing|kdevtmpfsi|minerd|cpuminer)[^\\\\/]*$",
+   "score": 85
+  },
+  {
+   "rx": "(?i)[\\\\/](wso|c99|r57|b374k|alfa|weevely|chopper|godzilla|behinder)[^\\\\/]*\\.(php|aspx?|jsp|jspx)$",
+   "score": 85
+  },
+  {
+   "rx": "(?i)[\\\\/]\\.\\.\\.[\\\\/]?",
+   "score": 50
+  }
+ ],
+ "file_content": [
+  {
+   "rx": "(?i)eval\\s*\\(\\s*(base64_decode|gzinflate|str_rot13|gzuncompress)\\s*\\(",
+   "score": 80,
+   "why": "PHP eval of decoded payload"
+  },
+  {
+   "rx": "(?i)(assert|eval|system|passthru|shell_exec|exec|popen)\\s*\\(\\s*\\$_(GET|POST|REQUEST|COOKIE|SERVER)",
+   "score": 90,
+   "why": "PHP exec from request input"
+  },
+  {
+   "rx": "(?i)preg_replace\\s*\\(\\s*['\\\"].{1,20}/e['\\\"]",
+   "score": 70,
+   "why": "PHP preg_replace /e code execution"
+  },
+  {
+   "rx": "(?i)Request\\.(Form|QueryString|Item)\\s*\\[.{1,40}\\].{0,40}(Eval|Execute)\\s*\\(",
+   "score": 85,
+   "why": "ASP eval from request"
+  },
+  {
+   "rx": "(?i)eval\\s*\\(\\s*Request(\\.Item)?\\s*\\[",
+   "score": 90,
+   "why": "ASPX China Chopper style"
+  },
+  {
+   "rx": "(?i)System\\.Diagnostics\\.Process.{0,200}Request\\.(Form|QueryString)",
+   "score": 80,
+   "why": "ASPX process exec from request"
+  },
+  {
+   "rx": "(?i)Runtime\\.getRuntime\\(\\)\\.exec\\s*\\(\\s*request\\.getParameter",
+   "score": 90,
+   "why": "JSP exec from request"
+  },
+  {
+   "rx": "(?i)(bash|sh)\\s+-i\\s+>&\\s*/dev/tcp/",
+   "score": 85,
+   "why": "Bash reverse shell"
+  },
+  {
+   "rx": "(?i)socket\\.socket.{0,200}subprocess.{0,100}(/bin/sh|/bin/bash|cmd\\.exe)",
+   "score": 80,
+   "why": "Python reverse shell"
+  },
+  {
+   "rx": "(?i)New-Object\\s+System\\.Net\\.Sockets\\.TCPClient.{0,300}(Invoke-Expression|iex)",
+   "score": 85,
+   "why": "PowerShell reverse shell"
+  },
+  {
+   "rx": "(?i)sekurlsa::|lsadump::|kerberos::golden",
+   "score": 90,
+   "why": "Mimikatz command strings"
+  }
+ ],
+ "powershell_strong": "(?i)(invoke-mimikatz|sekurlsa|invoke-shellcode|invoke-reflectivepeinjection|amsiutils|amsiinitfailed|add-mppreference.{0,80}exclusion|set-mppreference.{0,80}disable\\w+\\s+(\\$true|1)|invoke-kerberoast|get-gpppassword|sharphound|rubeus|out-minidump|comsvcs.{0,40}minidump)",
+ "powershell_weak": "(?i)(downloadstring|downloadfile|net\\.webclient|frombase64string|invoke-expression|\\biex\\b|-encodedcommand|virtualalloc|reflection\\.assembly\\]?::load)",
+ "web_attack": "(?i)(cmd=|exec=|command=|\\bwhoami\\b|%2fetc%2fpasswd|/etc/passwd|\\.\\./\\.\\./|union(\\s|%20|\\+)+select|<\\?php|eval\\(|base64_decode|/bin/(ba)?sh|powershell|cmd\\.exe|\\$\\{jndi:|wget(\\s|%20|\\+)http|/autodiscover/autodiscover\\.json.*powershell|/owa/auth/.*\\.aspx|/aspnet_client/.*\\.aspx|/ecp/.*\\.js|/(uploads|images|tmp|aspnet_client)/[^ ?]+\\.(php|aspx?|jsp)\\b)",
+ "admin_groups": "(?i)(administrators|domain admins|enterprise admins|schema admins|remote desktop users|backup operators|account operators|dnsadmins)",
+ "system_process_path": {
+  "lsass.exe": "c:\\windows\\system32\\lsass.exe",
+  "services.exe": "c:\\windows\\system32\\services.exe",
+  "svchost.exe": "c:\\windows\\system32\\svchost.exe",
+  "csrss.exe": "c:\\windows\\system32\\csrss.exe",
+  "winlogon.exe": "c:\\windows\\system32\\winlogon.exe",
+  "smss.exe": "c:\\windows\\system32\\smss.exe",
+  "explorer.exe": "c:\\windows\\explorer.exe",
+  "taskhostw.exe": "c:\\windows\\system32\\taskhostw.exe",
+  "spoolsv.exe": "c:\\windows\\system32\\spoolsv.exe",
+  "wininit.exe": "c:\\windows\\system32\\wininit.exe"
+ },
+ "lookalike_process": "(?i)^(scvhost|svch0st|svchosts|svhost|lsas|lssas|lsasss|isass|crss|csrsss|expl0rer|explore|winlogin|services32|smsss|spoolsvc|taskhost32|rundl32|rundll|conhost32|dllhst|svchost32|wininet)\\.exe$",
+ "web_parent": "(?i)^(w3wp|httpd|apache2?|nginx|php-fpm.*|php-cgi|tomcat.*|java|sqlservr|umworkerprocess|msexchange.*|node|lighttpd|caddy|iisexpress)(\\.exe)?$",
+ "office_parent": "(?i)^(winword|excel|powerpnt|outlook|msaccess|mspub|onenote|visio)\\.exe$",
+ "shell_process": "(?i)^(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|sh|bash|dash|zsh|ksh|python[0-9.]*|perl|nc|ncat|socat|curl|wget|whoami|net|net1|nltest|systeminfo|tasklist|ipconfig)(\\.exe)?$",
+ "attack_ports": [
+  1337,
+  4444,
+  4445,
+  5555,
+  6666,
+  6667,
+  7777,
+  8888,
+  9001,
+  9999,
+  12345,
+  31337,
+  54321
+ ],
+ "lolbin": "(?i)^(powershell|pwsh|cmd|rundll32|regsvr32|mshta|certutil|bitsadmin|wscript|cscript|msbuild|installutil|regasm|regsvcs|msiexec|wmic|curl|wget|nc|ncat|socat)(\\.exe)?$",
+ "security_domains": "(?i)(microsoft|windowsupdate|defender|symantec|kaspersky|mcafee|sophos|crowdstrike|sentinelone|trendmicro|eset|bitdefender|virustotal|malwarebytes|paloalto)",
+ "recommend": [
+  {
+   "rx": "(?i)hidden process|ld\\.so\\.preload|LD_PRELOAD|kernel tainted|kernel thread",
+   "steps": [
+    "Do not trust tools running on this host: a rootkit can hide files, processes and connections from them.",
+    "Take a memory image and a disk image, and analyse them on a separate clean machine.",
+    "Isolate the host from the network once the images are taken.",
+    "Plan a rebuild from known-good media; cleaning a rootkit in place is not reliable."
+   ]
+  },
+  {
+   "rx": "(?i)lsass|ntds|\\bsam\\b|\\.dmp\\b|mimikatz|WDigest|LSA |credential",
+   "steps": [
+    "Treat every credential used on this host as stolen.",
+    "List the accounts that logged on here (see Event logs) and reset their passwords, service accounts included.",
+    "On a domain controller, also reset the krbtgt password twice, at least 10 hours apart.",
+    "Review where those accounts logged on afterwards to find lateral movement."
+   ]
+  },
+  {
+   "rx": "(?i)known C2|C2 domain",
+   "steps": [
+    "Isolate the host from the network, keeping it powered on so memory is preserved.",
+    "Identify the process holding the connection and capture its memory (use a memory imaging tool).",
+    "Block the address or domain at the firewall, proxy and DNS.",
+    "Search proxy, DNS and firewall logs for other hosts contacting the same indicator."
+   ]
+  },
+  {
+   "rx": "(?i)webshell|T1505\\.003|web attack|\\.(php|aspx?|jsp)\\b",
+   "steps": [
+    "Copy the file with its timestamps as evidence; do not browse to it.",
+    "Search the web access logs for requests to this path and note the client addresses and times.",
+    "Check which commands were run through it and what the web service account did afterwards.",
+    "Remove the file, fix the flaw that allowed the upload, and rotate secrets the web application can read."
+   ]
+  },
+  {
+   "rx": "(?i)log cleared|empty log file|history redirected|anti-forensics|event log cleared",
+   "steps": [
+    "Assume it was deliberate until someone can explain it.",
+    "Find the account and the time of the clearing, and what that account did just before.",
+    "Recover the missing period from copies outside this host: SIEM, log forwarder, backups.",
+    "Widen the review of all other findings around that time."
+   ]
+  },
+  {
+   "rx": "(?i)brute force",
+   "steps": [
+    "Check whether any attempt succeeded. A success after many failures means the account is compromised.",
+    "If so, reset that account's password and review everything its sessions did.",
+    "Block the source address and confirm the service needs to be reachable from there at all.",
+    "Enforce lockout and multi-factor authentication on this entry point."
+   ]
+  },
+  {
+   "rx": "(?i)account (created|enabled|changed|change)|privileged group|UID 0|empty password|DSRM|password reset|root SSH login",
+   "steps": [
+    "Confirm the change with whoever owns account management. Look for an approved request.",
+    "If it was not approved, disable the account now and keep it for evidence; do not delete it yet.",
+    "Review what the account did since the change: logons, processes, files.",
+    "Find out which account made the change, and treat that one as compromised too."
+   ]
+  },
+  {
+   "rx": "(?i)authorized_key|sshd_config",
+   "steps": [
+    "Confirm who owns the key or setting and why it is there.",
+    "Remove keys nobody can account for and restore the standard sshd settings.",
+    "Review SSH logins for that user since the file was last modified.",
+    "If a key was abused, rotate that user's keys on every host where they are trusted."
+   ]
+  },
+  {
+   "rx": "(?i)sudoers|PermitRootLogin|RestrictedAdmin|firewall is off",
+   "steps": [
+    "Confirm the setting is intended and documented.",
+    "If it is not needed, restore the restrictive default.",
+    "Check when it changed and which account changed it."
+   ]
+  },
+  {
+   "rx": "(?i)\\bPAM\\b|pam_",
+   "steps": [
+    "Verify the module against its package (rpm -V pam, or debsums on Debian and Ubuntu).",
+    "If it differs, copy it as evidence and reinstall the package.",
+    "Reset the passwords of everyone who logged on since the module changed; a modified PAM module can record them."
+   ]
+  },
+  {
+   "rx": "(?i)SUID|SGID",
+   "steps": [
+    "Confirm the file is expected to be set-uid. Almost nothing outside system folders should be.",
+    "Copy it as evidence, then remove the set-uid bit (chmod u-s,g-s).",
+    "Check when it was created and by which user, and examine what it does."
+   ]
+  },
+  {
+   "rx": "(?i)defender|security service stopped|protection changed",
+   "steps": [
+    "Turn protection back on and confirm it stays on.",
+    "Read the detection details: threat name, path, and the action taken.",
+    "Find which account or process changed the protection and when.",
+    "Treat a disabled security tool as a sign of hands-on activity and review the period around it."
+   ]
+  },
+  {
+   "rx": "(?i)kerberoast|RC4 Kerberos",
+   "steps": [
+    "Check whether the requesting account normally uses this service.",
+    "Give the targeted service account a long random password, or convert it to a managed service account.",
+    "Disable RC4 for Kerberos where your systems allow it."
+   ]
+  },
+  {
+   "rx": "(?i)hollowing|injected code|suspicious memory|YARA in memory|image header|CreateRemoteThread|process tampering",
+   "steps": [
+    "Do not end the process or reboot yet; the evidence is only in memory.",
+    "Dump it (take a full memory image) and note the process's network connections.",
+    "Isolate the host from the network.",
+    "Analyse the dump offline, then look for the persistence that would restart the code. A reboot alone does not remove it."
+   ]
+  },
+  {
+   "rx": "(?i)port forwarding|listener|connected to a public address|holding a network socket|port often used",
+   "steps": [
+    "Identify the process, the binary behind it, and the user it runs as.",
+    "Confirm with the system owner that this service or connection is expected.",
+    "If it is not, record the remote address and process details, then block it and stop the process.",
+    "Search firewall and proxy logs for the same remote address from other hosts."
+   ]
+  },
+  {
+   "rx": "(?i)hosts file",
+   "steps": [
+    "Remove the entry and confirm updates and security tools can reach their servers again.",
+    "Check when the hosts file changed and which account changed it.",
+    "Review what was missed while the redirect was active: updates, security tool check-ins."
+   ]
+  },
+  {
+   "rx": "(?i)suspicious process|masquerad|multiple lsass",
+   "steps": [
+    "Record the process details first: full command line, parent, user, start time, open connections.",
+    "Copy its binary as evidence (on Linux a deleted binary can still be copied from /proc/<pid>/exe).",
+    "Follow the parent chain to see what started it, then end the process.",
+    "Look for the persistence entry that would start it again."
+   ]
+  },
+  {
+   "rx": "(?i)powershell|process creation|sudo command|shell history|sigma:|WMI|BITS|service installed|scheduled task created",
+   "steps": [
+    "Identify the account, the parent process and the logon session behind the command.",
+    "Recover the full command and decode any encoded part to see what it did.",
+    "Check what it downloaded, created or started, and whether those are still present.",
+    "Trace the same session backwards to find how the account was obtained."
+   ]
+  }
+ ],
+ "recommend_fallback": {
+  "ioc": [
+   "Do not open or run the file.",
+   "Record its hashes and timestamps, then check the hash on VirusTotal (search the SHA-256 at virustotal.com; do not upload the file).",
+   "Compare its modified and change times with logons and other findings to see how it arrived.",
+   "Look for evidence that it ran (process events, Prefetch, shell history), then quarantine a copy and remove it."
+  ],
+  "persistence": [
+   "Ask the system owner whether this entry is expected. Many are legitimate software.",
+   "If nobody can explain it, export the entry and copy the file it launches before changing anything.",
+   "Disable the entry instead of deleting it, so it can be examined and restored.",
+   "Examine the launched file (hash, VirusTotal, YARA) and search other hosts for the same entry."
+  ],
+  "memory": [
+   "Record the process details and its connections before changing anything.",
+   "Confirm with the system owner whether this behaviour is expected for that software.",
+   "If it is not, capture memory, isolate the host, and analyse offline."
+  ],
+  "eventlogs": [
+   "Read the full event in the original log, with the events just before and after it.",
+   "Identify the account and source address involved, and confirm the activity with its owner.",
+   "If nobody can explain it, review everything that account did in the same period."
+  ],
+  "system": [
+   "Confirm with the system owner whether this is expected.",
+   "If it is not, record the details, then contain it and review related activity."
+  ]
+ },
+ "recommend_persistence": [
+  "Ask the system owner whether this entry is expected. Many are legitimate software.",
+  "If nobody can explain it, export the entry and copy the file it launches before changing anything.",
+  "Disable the entry instead of deleting it, so it can be examined and restored.",
+  "Examine the launched file (hash, VirusTotal, YARA) and search other hosts for the same entry."
+ ]
+}
